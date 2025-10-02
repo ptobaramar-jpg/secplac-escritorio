@@ -1,0 +1,47 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies (root)
+        run: |
+          npm install
+
+      - name: Install dependencies (renderer)
+        run: |
+          cd renderer
+          npm install
+
+      - name: Build renderer
+        run: |
+          cd renderer
+          npm run build
+
+      - name: Create dist (electron-builder)
+        run: |
+          # Install electron-builder globally
+          npm install -g electron-builder
+          # Build app using the root package.json 'dist' script
+          npm run dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: secplac-windows-exe
+          path: |
+            dist/**/*
